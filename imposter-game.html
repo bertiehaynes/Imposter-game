@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Imposter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d0e10;
+    --ink-2: #1b1d22;
+    --ink-3: #262930;
+    --paper: #e9e0c4;
+    --paper-2: #ddd1ac;
+    --paper-text: #1a1508;
+    --paper-muted: #5a5030;
+    --text: #f7f5ee;
+    --muted: #aba896;
+    --red: #d0453b;
+    --red-dim: #7a251f;
+    --green: #529575;
+    --line: #4a4d56;
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: var(--font-mono);
+    background: var(--ink);
+    background-image:
+      radial-gradient(ellipse 900px 640px at 50% -8%, rgba(233,224,196,0.11), transparent 62%),
+      radial-gradient(circle at 8% 100%, rgba(176,52,44,0.10), transparent 45%),
+      radial-gradient(circle at 100% 12%, rgba(82,149,117,0.07), transparent 42%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    position: relative;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      100deg,
+      rgba(0,0,0,0) 0px,
+      rgba(0,0,0,0) 16px,
+      rgba(0,0,0,0.14) 16px,
+      rgba(0,0,0,0.14) 22px
+    );
+    mix-blend-mode: multiply;
+    z-index: 0;
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 30%, transparent 38%, rgba(0,0,0,0.5) 100%);
+    z-index: 0;
+  }
+  #app {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 460px;
+    padding: 28px 18px 36px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    background: var(--red);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 700;
+    margin: 0 0 22px;
+    letter-spacing: -0.3px;
+    line-height: 1.1;
+    position: relative;
+  }
+  h1 em {
+    font-style: normal;
+    color: var(--red);
+  }
+  .h1-icon {
+    width: 34px;
+    height: 34px;
+    color: var(--red);
+    float: right;
+    margin: 2px 0 0 12px;
+    opacity: 0.85;
+  }
+  .panel {
+    background: var(--ink-2);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 14px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.4), 0 2px 8px rgba(0,0,0,0.3);
+  }
+  .field { margin-bottom: 18px; }
+  .field:last-of-type { margin-bottom: 0; }
+  .field-label {
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 10px;
+    font-weight: 500;
+  }
+  select {
+    width: 100%;
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--ink-3);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 16px;
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 20px) center, calc(100% - 15px) center;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+  }
+  .name-inputs { display: flex; flex-direction: column; gap: 8px; }
+  .name-input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--ink-3);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 15px;
+  }
+  .name-input::placeholder { color: var(--muted); }
+  .name-input:focus { outline: none; border-color: var(--red); }
+  .panel-section {
+    padding: 20px 0;
+    border-top: 1px solid var(--line);
+  }
+  .panel-section:first-child {
+    padding-top: 0;
+    border-top: none;
+  }
+  .panel-section:last-child { padding-bottom: 0; }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .section-sub {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-bottom: 14px;
+  }
+  .roster-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .roster-row { display: flex; align-items: center; gap: 8px; }
+  .roster-num {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    width: 20px;
+    flex-shrink: 0;
+    text-align: right;
+  }
+  .roster-row .name-input { flex: 1; }
+  .roster-remove {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--ink-3);
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .roster-remove:active { background: var(--ink); color: var(--red); transform: scale(0.92); }
+  .roster-remove:disabled { opacity: 0.3; cursor: not-allowed; }
+  .add-agent-btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px dashed var(--line);
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .add-agent-btn:active { transform: scale(0.98); border-color: var(--red); }
+  .add-agent-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .roster-limit {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 8px;
+    letter-spacing: 0.5px;
+  }
+  .category-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .category-chip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    border: 1px solid var(--line);
+    background: var(--ink-3);
+    border-radius: 10px;
+    padding: 12px 10px;
+    cursor: pointer;
+    color: var(--text);
+    font-family: var(--font-mono);
+    transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .category-chip:active { transform: scale(0.97); }
+  .category-chip.selected {
+    border-color: var(--red);
+    background: rgba(208,69,59,0.14);
+    box-shadow: 0 0 0 1px rgba(208,69,59,0.3), 0 8px 20px rgba(208,69,59,0.12);
+  }
+  .cc-icon {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.2s ease;
+  }
+  .category-chip.selected .cc-icon { border-color: var(--red); }
+  .cc-icon svg { width: 16px; height: 16px; stroke: var(--muted); }
+  .category-chip.selected .cc-icon svg { stroke: var(--red); }
+  .cc-text { min-width: 0; }
+  .cc-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 13.5px;
+    line-height: 1.2;
+    margin-bottom: 3px;
+  }
+  .cc-count {
+    font-size: 10.5px;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .summary-strip {
+    display: flex;
+    background: var(--ink-2);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    margin-bottom: 14px;
+    overflow: hidden;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+  }
+  .summary-item {
+    flex: 1;
+    text-align: center;
+    padding: 14px 6px;
+    border-left: 1px solid var(--line);
+  }
+  .summary-item:first-child { border-left: none; }
+  .summary-value {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 17px;
+    color: var(--text);
+  }
+  .summary-value.on { color: var(--red); }
+  .summary-label {
+    font-size: 9.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 5px;
+  }
+  .toggle-stack .toggle-row { padding: 12px 0; border-top: 1px solid var(--line); }
+  .toggle-stack .toggle-row:first-child { padding-top: 0; border-top: none; }
+  .toggle-disabled { opacity: 0.45; }
+  .toggle-switch.disabled { cursor: not-allowed; }
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .toggle-text { flex: 1; }
+  .toggle-title {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .toggle-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .toggle-switch {
+    position: relative;
+    width: 48px;
+    height: 28px;
+    flex-shrink: 0;
+    border-radius: 20px;
+    border: 1px solid var(--line);
+    background: var(--ink-3);
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .toggle-switch.on { background: var(--red-dim); border-color: var(--red); }
+  .toggle-switch .knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--text);
+    transition: transform 0.2s;
+  }
+  .toggle-switch.on .knob { transform: translateX(20px); }
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .stepper button {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--ink-3);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 18px;
+    cursor: pointer;
+  }
+  .stepper button:active { background: var(--ink); }
+  .stepper .count {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 700;
+    min-width: 34px;
+    text-align: center;
+  }
+  .stepper .count-label {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  button.primary {
+    width: 100%;
+    padding: 16px;
+    border-radius: 10px;
+    border: none;
+    background: var(--red);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-top: 6px;
+    box-shadow: 0 14px 30px rgba(208,69,59,0.28);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
+  button.primary:active { background: var(--red-dim); transform: scale(0.98); box-shadow: 0 8px 18px rgba(208,69,59,0.22); }
+  button.secondary {
+    width: 100%;
+    padding: 13px;
+    border-radius: 10px;
+    border: 1px dashed var(--line);
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  button.secondary:active { transform: scale(0.98); border-color: var(--muted); }
+  .progress-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .progress-dots { display: flex; gap: 5px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+  .dot.done { background: var(--red); }
+
+  .flip-scene {
+    perspective: 1400px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .flip-scene::before {
+    content: "";
+    position: absolute;
+    top: -70px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 320px;
+    height: 220px;
+    background: radial-gradient(ellipse at center, rgba(233,224,196,0.16), transparent 72%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .flip-card {
+    position: relative;
+    z-index: 1;
+    min-height: 320px;
+    transform-style: preserve-3d;
+    transition: transform 0.7s cubic-bezier(.4,.2,.2,1);
+  }
+  .flip-card.flipped { transform: rotateY(180deg); }
+  .face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .face-front {
+    background: var(--ink-2);
+    border: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 20px;
+    box-shadow: 0 22px 50px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.02) inset;
+    transition: box-shadow 0.25s ease;
+  }
+  .face-front:active { box-shadow: 0 12px 30px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.02) inset; }
+  .face-front::before {
+    content: "CLASSIFIED";
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 42px;
+    color: rgba(255,255,255,0.025);
+    letter-spacing: 4px;
+    transform: rotate(-14deg) scale(1.6);
+    pointer-events: none;
+  }
+  .redact-bars { display: flex; flex-direction: column; gap: 8px; margin-bottom: 22px; }
+  .redact-bar { height: 14px; background: var(--ink-3); border: 1px solid var(--line); border-radius: 3px; }
+  .redact-bar:nth-child(1) { width: 130px; }
+  .redact-bar:nth-child(2) { width: 95px; }
+  .agent-tag {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 18px;
+    text-align: center;
+  }
+  .tap-hint {
+    font-size: 13px;
+    color: var(--text);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border: 1px solid var(--muted);
+    padding: 9px 18px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  .face-back {
+    transform: rotateY(180deg);
+    background: var(--paper);
+    background-image: repeating-linear-gradient(180deg, rgba(0,0,0,0.015) 0px, rgba(0,0,0,0.015) 1px, transparent 1px, transparent 3px);
+    color: var(--paper-text);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 26px 22px;
+    box-shadow: 0 22px 50px rgba(0,0,0,0.55);
+  }
+  .file-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--paper-muted);
+    font-weight: 500;
+    border-bottom: 1px solid rgba(26,21,8,0.25);
+    padding-bottom: 10px;
+    margin-bottom: 22px;
+  }
+  .stamp {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 2px;
+    padding: 6px 16px;
+    border: 3px solid currentColor;
+    border-radius: 10px;
+    transform: rotate(-4deg);
+    margin-bottom: 20px;
+    align-self: flex-start;
+  }
+  .stamp.imposter { color: var(--red-dim); }
+  .stamp.verified { color: #24503a; }
+  .stamp.chaos { color: var(--red-dim); }
+  .field-tiny-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--paper-muted);
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+  .payload {
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 18px;
+    word-break: break-word;
+  }
+  .payload-note {
+    font-size: 13px;
+    color: var(--paper-muted);
+    line-height: 1.55;
+    border-top: 1px solid rgba(26,21,8,0.25);
+    padding-top: 12px;
+  }
+
+  .discuss-panel { text-align: left; padding: 24px 20px; }
+  .discuss-panel h2 {
+    font-family: var(--font-display);
+    font-size: 21px;
+    margin: 0 0 4px;
+  }
+  .discuss-panel .eyebrow { margin-top: 2px; }
+  .discuss-steps {
+    margin: 20px 0;
+    padding: 0;
+    list-style: none;
+  }
+  .discuss-steps li {
+    display: flex;
+    gap: 12px;
+    font-size: 14.5px;
+    color: var(--text);
+    line-height: 1.55;
+    margin-bottom: 16px;
+  }
+  .discuss-steps li .num {
+    font-family: var(--font-mono);
+    color: var(--red);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .reveal-result {
+    margin-top: 16px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--ink-3);
+  }
+  .reveal-result .rr-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .reveal-result .rr-value {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--red);
+    margin-bottom: 10px;
+  }
+  .reveal-result .rr-value.word { color: var(--green); }
+
+  .footer-note {
+    text-align: center;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 1px;
+    margin-top: auto;
+    padding-top: 26px;
+  }
+  .intro-scene {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    overflow: hidden;
+    background: #05060a;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .office-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform-origin: 54% 66%;
+    transition: transform 0.95s cubic-bezier(.65,0,1,1), filter 0.95s ease-in;
+    will-change: transform;
+  }
+  .intro-scene.flying .office-bg {
+    transform: scale(9);
+    filter: blur(14px) brightness(1.35);
+  }
+  .intro-vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 52%, transparent 32%, rgba(0,0,0,0.68) 100%);
+    pointer-events: none;
+  }
+  .intro-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 0 24px 64px;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+  .intro-scene.flying .intro-content {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+  .intro-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.8);
+  }
+  .intro-title {
+    font-family: var(--font-display);
+    font-size: 42px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.05;
+    margin: 0 0 36px;
+    text-shadow: 0 4px 28px rgba(0,0,0,0.7);
+  }
+  .intro-title em { font-style: normal; color: var(--red); }
+  .play-btn {
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    border: 2px solid rgba(247,245,238,0.5);
+    background: rgba(20,20,24,0.55);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 18px;
+    cursor: pointer;
+    animation: playPulse 2.4s ease-in-out infinite;
+  }
+  .play-btn svg { width: 28px; height: 28px; fill: var(--text); margin-left: 4px; }
+  @keyframes playPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(208,69,59,0.35); }
+    50% { box-shadow: 0 0 0 16px rgba(208,69,59,0); }
+  }
+  .intro-hint {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-shadow: 0 2px 12px rgba(0,0,0,0.8);
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+const CATEGORIES = {
+  "Random Mix": {
+    words: ["Pizza", "Beach", "Guitar", "Hospital", "Astronaut", "Volcano", "Library", "Coffee", "Wedding", "Circus", "Submarine", "Desert", "Roller Coaster", "Museum", "Campfire"],
+    hints: {
+      "Pizza": "You'll probably order it tonight",
+      "Beach": "Bring sunscreen",
+      "Guitar": "Has six strings",
+      "Hospital": "People go here when sick",
+      "Astronaut": "Works in zero gravity",
+      "Volcano": "It can erupt",
+      "Library": "Full of books",
+      "Coffee": "Wakes you up",
+      "Wedding": "Someone says 'I do'",
+      "Circus": "Has a ringmaster",
+      "Submarine": "Travels underwater",
+      "Desert": "Very little water here",
+      "Roller Coaster": "Goes upside down",
+      "Museum": "Has exhibits",
+      "Campfire": "You roast marshmallows here"
+    }
+  },
+  "Animals": {
+    words: ["Elephant", "Penguin", "Octopus", "Kangaroo", "Cheetah", "Giraffe", "Dolphin", "Owl", "Chameleon", "Hedgehog"],
+    hints: {
+      "Elephant": "Has a trunk",
+      "Penguin": "Can't fly but can swim",
+      "Octopus": "Has eight arms",
+      "Kangaroo": "Carries babies in a pouch",
+      "Cheetah": "Fastest land animal",
+      "Giraffe": "Very long neck",
+      "Dolphin": "Known for being clever",
+      "Owl": "Active at night",
+      "Chameleon": "Can change color",
+      "Hedgehog": "Curls into a spiky ball"
+    }
+  },
+  "Movies & TV": {
+    words: ["Superhero Film", "Sitcom", "Horror Movie", "Documentary", "Cartoon", "Rom-Com", "Reality TV", "Spy Thriller", "Musical", "Sci-Fi Epic"],
+    hints: {
+      "Superhero Film": "Often has a cape",
+      "Sitcom": "Usually has a laugh track",
+      "Horror Movie": "Meant to scare you",
+      "Documentary": "Based on real events",
+      "Cartoon": "Usually animated",
+      "Rom-Com": "Ends with a kiss",
+      "Reality TV": "Not scripted (allegedly)",
+      "Spy Thriller": "Someone's undercover",
+      "Musical": "Characters break into song",
+      "Sci-Fi Epic": "Often set in space"
+    }
+  },
+  "Food": {
+    words: ["Sushi", "Taco", "Ice Cream", "Pancakes", "Ramen", "Burger", "Salad", "Donut", "Curry", "Dumplings"],
+    hints: {
+      "Sushi": "Often has raw fish",
+      "Taco": "Comes in a folded shell",
+      "Ice Cream": "Best served frozen",
+      "Pancakes": "Great with syrup",
+      "Ramen": "A noodle soup",
+      "Burger": "Comes with a bun",
+      "Salad": "Usually has lettuce",
+      "Donut": "Has a hole in the middle",
+      "Curry": "Often spicy and saucy",
+      "Dumplings": "Wrapped in dough"
+    }
+  },
+  "Jobs": {
+    words: ["Firefighter", "Chef", "Pilot", "Teacher", "Surgeon", "Photographer", "Farmer", "Detective", "Architect", "Lifeguard"],
+    hints: {
+      "Firefighter": "Fights blazes",
+      "Chef": "Works in a kitchen",
+      "Pilot": "Flies for a living",
+      "Teacher": "Grades papers",
+      "Surgeon": "Wears scrubs",
+      "Photographer": "Uses a camera",
+      "Farmer": "Grows crops or raises animals",
+      "Detective": "Solves cases",
+      "Architect": "Designs buildings",
+      "Lifeguard": "Watches the pool or beach"
+    }
+  }
+};
+
+const CATEGORY_ICONS = {
+  "Random Mix": '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"></rect><circle cx="8.5" cy="8.5" r="1"></circle><circle cx="15.5" cy="8.5" r="1"></circle><circle cx="8.5" cy="15.5" r="1"></circle><circle cx="15.5" cy="15.5" r="1"></circle><circle cx="12" cy="12" r="1"></circle></svg>',
+  "Animals": '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="4.5"></circle><circle cx="6" cy="7" r="1.8"></circle><circle cx="18" cy="7" r="1.8"></circle><circle cx="9.5" cy="5.5" r="1.6"></circle><circle cx="14.5" cy="5.5" r="1.6"></circle></svg>',
+  "Movies & TV": '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="17" height="12" rx="1.5"></rect><path d="M3.5 8l2-4h3l-2 4"></path><path d="M9.5 8l2-4h3l-2 4"></path><path d="M15.5 8l2-4h2.7l-1.7 4"></path></svg>',
+  "Food": '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v7a2 2 0 0 0 4 0V3"></path><path d="M9 10v11"></path><path d="M17 3c-1.5 0-3 1.5-3 4s1.5 4 3 4v10"></path></svg>',
+  "Jobs": '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="17" height="11" rx="1.5"></rect><path d="M8.5 8V6a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 15.5 6v2"></path><path d="M3.5 13h17"></path></svg>'
+};
+
+let state = {
+  screen: "intro",
+  category: "Random Mix",
+  playerNames: ["", "", "", "", ""],
+  players: [],
+  currentIndex: 0,
+  revealed: false,
+  word: "",
+  hint: "",
+  imposterIndices: [],
+  chaosMode: false,
+  allChaos: false,
+  doubleImposter: false,
+  shuffleOrder: false,
+  caseNumber: caseNum()
+};
+
+function caseNum() {
+  return String(Math.floor(1000 + Math.random() * 9000));
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function syncPlayerNames() {
+  while (state.playerNames.length < 3) state.playerNames.push("");
+  if (state.playerNames.length > 12) state.playerNames.length = 12;
+}
+
+function render() {
+  const app = document.getElementById("app");
+  if (state.screen === "intro") app.innerHTML = renderIntro();
+  else if (state.screen === "setup") app.innerHTML = renderSetup();
+  else if (state.screen === "reveal") app.innerHTML = renderReveal();
+  else if (state.screen === "discuss") app.innerHTML = renderDiscuss();
+  attachHandlers();
+}
+
+function renderIntro() {
+  return `
+    <div class="intro-scene" id="introScene">
+      <svg class="office-bg" id="officeBg" viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1c2129"/>
+            <stop offset="55%" stop-color="#12151b"/>
+            <stop offset="100%" stop-color="#0a0c10"/>
+          </linearGradient>
+          <linearGradient id="windowGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#3a4a5c"/>
+            <stop offset="55%" stop-color="#5c5738"/>
+            <stop offset="100%" stop-color="#2a2418"/>
+          </linearGradient>
+          <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2a2118"/>
+            <stop offset="100%" stop-color="#0a0806"/>
+          </linearGradient>
+          <linearGradient id="deskGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#5c4327"/>
+            <stop offset="100%" stop-color="#2e2113"/>
+          </linearGradient>
+          <radialGradient id="lampGlow" cx="50%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#f4d998" stop-opacity="0.55"/>
+            <stop offset="100%" stop-color="#f4d998" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="beamGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#e9d9a8" stop-opacity="0.16"/>
+            <stop offset="100%" stop-color="#e9d9a8" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+
+        <rect x="0" y="0" width="400" height="700" fill="url(#wallGrad)"/>
+
+        <rect x="18" y="46" width="150" height="230" rx="3" fill="url(#windowGrad)"/>
+        <rect x="18" y="46" width="150" height="230" rx="3" fill="none" stroke="#0a0c10" stroke-width="6"/>
+        <g opacity="0.9">
+          <rect x="18" y="52" width="150" height="7" fill="#0a0c10"/>
+          <rect x="18" y="70" width="150" height="7" fill="#0a0c10"/>
+          <rect x="18" y="88" width="150" height="7" fill="#0a0c10"/>
+          <rect x="18" y="106" width="150" height="7" fill="#0a0c10"/>
+          <rect x="18" y="124" width="150" height="7" fill="#0a0c10"/>
+          <rect x="18" y="142" width="150" height="7" fill="#0a0c10"/>
+          <rect x="18" y="160" width="150" height="7" fill="#0a0c10"/>
+          <rect x="18" y="178" width="150" height="7" fill="#0a0c10"/>
+          <rect x="18" y="196" width="150" height="7" fill="#0a0c10"/>
+          <rect x="18" y="214" width="150" height="7" fill="#0a0c10"/>
+          <rect x="18" y="232" width="150" height="7" fill="#0a0c10"/>
+          <rect x="18" y="250" width="150" height="7" fill="#0a0c10"/>
+        </g>
+        <rect x="90" y="46" width="6" height="230" fill="#0a0c10" opacity="0.6"/>
+
+        <polygon points="168,90 400,260 400,340 168,170" fill="url(#beamGrad)"/>
+        <polygon points="168,150 400,370 400,440 168,230" fill="url(#beamGrad)"/>
+
+        <path d="M235 340 Q235 275 275 270 Q320 270 322 330 L322 420 L235 420 Z" fill="#0d0f12"/>
+        <rect x="248" y="255" width="46" height="14" rx="4" fill="#14161b"/>
+
+        <rect x="70" y="560" width="330" height="140" fill="url(#floorGrad)"/>
+        <rect x="70" y="560" width="330" height="4" fill="#000" opacity="0.4"/>
+
+        <rect x="60" y="450" width="290" height="16" rx="2" fill="url(#deskGrad)"/>
+        <rect x="60" y="466" width="290" height="10" fill="#1c1409"/>
+        <rect x="76" y="476" width="16" height="130" fill="#241a0d"/>
+        <rect x="318" y="476" width="16" height="130" fill="#241a0d"/>
+
+        <circle cx="150" cy="444" r="13" fill="none" stroke="#0d0f12" stroke-width="4"/>
+        <line x1="159" y1="453" x2="176" y2="470" stroke="#0d0f12" stroke-width="5" stroke-linecap="round"/>
+
+        <rect x="190" y="432" width="52" height="8" fill="#8a6a3a" opacity="0.9"/>
+        <rect x="194" y="424" width="46" height="8" fill="#6e5228" opacity="0.9"/>
+        <rect x="198" y="416" width="40" height="8" fill="#8a6a3a" opacity="0.85"/>
+
+        <path d="M266 438 h20 a2 2 0 0 1 2 2 v12 a11 11 0 0 1 -11 11 h0 a11 11 0 0 1 -11 -11 v-12 a2 2 0 0 1 2 -2 Z" fill="#0d0f12"/>
+        <path d="M288 442 q10 0 10 8 q0 8 -10 8" fill="none" stroke="#0d0f12" stroke-width="3"/>
+
+        <ellipse cx="275" cy="330" rx="120" ry="150" fill="url(#lampGlow)"/>
+        <line x1="278" y1="270" x2="278" y2="255" stroke="#0d0f12" stroke-width="5"/>
+        <ellipse cx="278" cy="252" rx="9" ry="5" fill="#f4d998" opacity="0.85"/>
+
+        <g opacity="0.97">
+          <path d="M330 700 L330 560 Q330 520 365 505 Q400 495 400 530 L400 700 Z" fill="#05060a"/>
+          <ellipse cx="366" cy="470" rx="26" ry="28" fill="#05060a"/>
+          <path d="M336 462 Q366 432 400 460 L400 472 Q366 448 340 474 Z" fill="#05060a"/>
+        </g>
+
+        <circle cx="60" cy="120" r="1.6" fill="#e9d9a8" opacity="0.35"/>
+        <circle cx="120" cy="200" r="1.2" fill="#e9d9a8" opacity="0.3"/>
+        <circle cx="200" cy="150" r="1.4" fill="#e9d9a8" opacity="0.25"/>
+      </svg>
+      <div class="intro-vignette"></div>
+      <div class="intro-content">
+        <div class="intro-eyebrow">A Social Deduction Case</div>
+        <h1 class="intro-title">Find the<br><em>Imposter</em></h1>
+        <button class="play-btn" id="playBtn" aria-label="Play">
+          <svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20"></polygon></svg>
+        </button>
+        <div class="intro-hint">Tap to enter the office</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderSetup() {
+  syncPlayerNames();
+  const n = state.playerNames.length;
+
+  const categoryChips = Object.keys(CATEGORIES).map((c) => {
+    const count = CATEGORIES[c].words.length;
+    const selected = c === state.category ? "selected" : "";
+    return `
+      <button class="category-chip ${selected}" data-cat="${c}">
+        <span class="cc-icon">${CATEGORY_ICONS[c]}</span>
+        <span class="cc-text">
+          <span class="cc-name">${c}</span>
+          <span class="cc-count">${count} files</span>
+        </span>
+      </button>
+    `;
+  }).join("");
+
+  const rosterRows = state.playerNames.map((val, i) => `
+    <div class="roster-row">
+      <span class="roster-num">${String(i + 1).padStart(2, "0")}</span>
+      <input type="text" class="name-input" data-idx="${i}" placeholder="Agent ${i + 1}" value="${escapeHtml(val)}" maxlength="18">
+      <button class="roster-remove" data-idx="${i}" ${n <= 3 ? "disabled" : ""} aria-label="Remove agent ${i + 1}">&times;</button>
+    </div>
+  `).join("");
+
+  const doubleAvailable = n >= 6;
+  const imposterCount = (state.doubleImposter && doubleAvailable) ? 2 : 1;
+
+  return `
+    <div class="eyebrow">Case #${state.caseNumber}</div>
+    <h1><svg class="h1-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"></circle><line x1="15.3" y1="15.3" x2="21" y2="21"></line></svg>Find the<br><em>imposter.</em></h1>
+
+    <div class="summary-strip">
+      <div class="summary-item">
+        <div class="summary-value">${n}</div>
+        <div class="summary-label">Agents</div>
+      </div>
+      <div class="summary-item">
+        <div class="summary-value">${imposterCount}</div>
+        <div class="summary-label">Imposter${imposterCount > 1 ? "s" : ""}</div>
+      </div>
+      <div class="summary-item">
+        <div class="summary-value ${state.chaosMode ? 'on' : ''}">${state.chaosMode ? "10%" : "Off"}</div>
+        <div class="summary-label">Chaos odds</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-section">
+        <div class="section-title">Category</div>
+        <div class="section-sub">What kind of word this case is built around.</div>
+        <div class="category-grid">${categoryChips}</div>
+      </div>
+      <div class="panel-section">
+        <div class="section-title">Roster</div>
+        <div class="section-sub">Add a row per agent. Names are optional — blank ones fill in automatically.</div>
+        <div class="roster-list" id="rosterList">${rosterRows}</div>
+        <button class="add-agent-btn" id="addAgentBtn" ${n >= 12 ? "disabled" : ""}>+ Add agent</button>
+        <div class="roster-limit">${n} of 12 agents · minimum 3</div>
+      </div>
+      <div class="panel-section">
+        <div class="section-title">Game rules</div>
+        <div class="toggle-stack">
+          <div class="toggle-row ${doubleAvailable ? "" : "toggle-disabled"}">
+            <div class="toggle-text">
+              <div class="toggle-title">Double imposter</div>
+              <div class="toggle-desc">${doubleAvailable ? "Two agents get the imposter file instead of one." : "Needs at least 6 agents."}</div>
+            </div>
+            <div class="toggle-switch ${state.doubleImposter ? 'on' : ''} ${doubleAvailable ? '' : 'disabled'}" id="doubleToggle"><div class="knob"></div></div>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-text">
+              <div class="toggle-title">Shuffle reveal order</div>
+              <div class="toggle-desc">Randomize the order agents open their file each round.</div>
+            </div>
+            <div class="toggle-switch ${state.shuffleOrder ? 'on' : ''}" id="shuffleToggle"><div class="knob"></div></div>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-text">
+              <div class="toggle-title">Chaos protocol</div>
+              <div class="toggle-desc">10% chance each round every agent becomes the imposter — no one gets the real word.</div>
+            </div>
+            <div class="toggle-switch ${state.chaosMode ? 'on' : ''}" id="chaosToggle"><div class="knob"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button class="primary" id="startBtn">Open the case</button>
+    <div class="footer-note">Everyone gets the same word. The imposter gets a partial file instead — and has to bluff.</div>
+  `;
+}
+
+function renderReveal() {
+  const total = state.players.length;
+  const idx = state.currentIndex;
+  const name = state.players[idx];
+  const isImposter = state.allChaos || state.imposterIndices.includes(idx);
+  const dots = state.players.map((_, i) =>
+    `<span class="dot ${i < idx || (i === idx && state.revealed) ? 'done' : ''}"></span>`
+  ).join("");
+
+  const backContent = isImposter ? `
+      <div class="file-header"><span>Case #${state.caseNumber}</span><span>${state.category}</span></div>
+      <div class="stamp ${state.allChaos ? 'chaos' : 'imposter'}">${state.allChaos ? 'CHAOS PROTOCOL' : 'IMPOSTER'}</div>
+      <div class="field-tiny-label">Partial intel — this is all you get</div>
+      <div class="payload">${state.hint}</div>
+      <div class="payload-note">${state.allChaos ? 'Every agent got this file tonight. No one has the real word — nobody can be caught.' : 'Everyone else knows the real word. Listen closely and blend in.'}</div>
+    ` : `
+      <div class="file-header"><span>Case #${state.caseNumber}</span><span>${state.category}</span></div>
+      <div class="stamp verified">VERIFIED</div>
+      <div class="field-tiny-label">The word</div>
+      <div class="payload">${state.word}</div>
+      <div class="payload-note">${state.imposterIndices.length > 1 ? 'One or more other agents in this room are working from a different file. Find them.' : 'One agent in this room is working from a different file. Find them.'}</div>
+    `;
+  return `
+    <div class="progress-row">
+      <span>Agent ${idx + 1} of ${total}</span>
+      <span class="progress-dots">${dots}</span>
+    </div>
+    <div class="flip-scene">
+      <div class="flip-card ${state.revealed ? 'flipped' : ''}" id="flipCard">
+        <div class="face face-front" id="frontFace">
+          <div class="agent-tag">${name}</div>
+          <div class="redact-bars">
+            <div class="redact-bar"></div>
+            <div class="redact-bar"></div>
+          </div>
+          <div class="tap-hint">Tap to declassify</div>
+        </div>
+        <div class="face face-back">${backContent}</div>
+      </div>
+    </div>
+    ${state.revealed ? `<button class="primary" id="nextBtn">${idx === total - 1 ? "Begin debrief" : "Next agent"}</button>` : ""}
+    <button class="secondary" id="restartBtn">Close case / restart</button>
+  `;
+}
+
+function renderDiscuss() {
+  return `
+    <div class="eyebrow">Case #${state.caseNumber}</div>
+    <h1>Time to<br><em>debrief.</em></h1>
+    <div class="panel discuss-panel">
+      <ol class="discuss-steps">
+        <li><span class="num">01</span> Take turns saying one word or short phrase related to the case — without saying it outright.</li>
+        <li><span class="num">02</span> The imposter bluffs using only their partial intel.</li>
+        <li><span class="num">03</span> After a round or two, vote out loud on who you think is the imposter.</li>
+      </ol>
+      <button class="primary" id="revealImposterBtn">Expose the imposter</button>
+      <div id="resultBox"></div>
+    </div>
+    <button class="secondary" id="playAgainBtn">Start a new case</button>
+  `;
+}
+
+function attachHandlers() {
+  if (state.screen === "intro") {
+    document.getElementById("playBtn").onclick = () => {
+      const scene = document.getElementById("introScene");
+      scene.classList.add("flying");
+      setTimeout(() => {
+        state.screen = "setup";
+        render();
+      }, 900);
+    };
+  } else if (state.screen === "setup") {
+    document.querySelectorAll(".category-chip").forEach((chip) => {
+      chip.onclick = () => {
+        state.category = chip.getAttribute("data-cat");
+        render();
+      };
+    });
+    document.getElementById("addAgentBtn").onclick = () => {
+      if (state.playerNames.length < 12) {
+        state.playerNames.push("");
+        render();
+      }
+    };
+    document.querySelectorAll(".roster-remove").forEach((btn) => {
+      btn.onclick = (e) => {
+        if (state.playerNames.length <= 3) return;
+        const idx = parseInt(e.currentTarget.getAttribute("data-idx"), 10);
+        state.playerNames.splice(idx, 1);
+        render();
+      };
+    });
+    document.getElementById("startBtn").onclick = startGame;
+    document.getElementById("chaosToggle").onclick = () => {
+      state.chaosMode = !state.chaosMode;
+      render();
+    };
+    document.getElementById("shuffleToggle").onclick = () => {
+      state.shuffleOrder = !state.shuffleOrder;
+      render();
+    };
+    document.getElementById("doubleToggle").onclick = () => {
+      if (state.playerNames.length < 6) return;
+      state.doubleImposter = !state.doubleImposter;
+      render();
+    };
+    document.querySelectorAll(".name-input").forEach((inp) => {
+      inp.oninput = (e) => {
+        const idx = parseInt(e.target.getAttribute("data-idx"), 10);
+        state.playerNames[idx] = e.target.value;
+      };
+    });
+  } else if (state.screen === "reveal") {
+    const flipCard = document.getElementById("flipCard");
+    if (!state.revealed) {
+      flipCard.onclick = () => {
+        state.revealed = true;
+        render();
+      };
+    }
+    const nextBtn = document.getElementById("nextBtn");
+    if (nextBtn) {
+      nextBtn.onclick = () => {
+        if (state.currentIndex === state.players.length - 1) {
+          state.screen = "discuss";
+        } else {
+          state.currentIndex++;
+          state.revealed = false;
+        }
+        render();
+      };
+    }
+    document.getElementById("restartBtn").onclick = () => {
+      state.screen = "setup";
+      render();
+    };
+  } else if (state.screen === "discuss") {
+    document.getElementById("revealImposterBtn").onclick = () => {
+      const resultHtml = state.allChaos ? `
+        <div class="reveal-result">
+          <div class="rr-label">Result</div>
+          <div class="rr-value">Chaos protocol — everyone was the imposter</div>
+          <div class="rr-label">Real word (nobody had it)</div>
+          <div class="rr-value word">${state.word}</div>
+        </div>
+      ` : `
+        <div class="reveal-result">
+          <div class="rr-label">${state.imposterIndices.length > 1 ? "Imposters" : "Imposter"}</div>
+          <div class="rr-value">${state.imposterIndices.map(i => state.players[i]).join(", ")}</div>
+          <div class="rr-label">Real word</div>
+          <div class="rr-value word">${state.word}</div>
+        </div>
+      `;
+      document.getElementById("resultBox").innerHTML = resultHtml;
+    };
+    document.getElementById("playAgainBtn").onclick = () => {
+      state.caseNumber = caseNum();
+      startGame();
+    };
+  }
+}
+
+function startGame() {
+  syncPlayerNames();
+  state.players = state.playerNames.map((name, i) => {
+    const trimmed = (name || "").trim();
+    return trimmed.length > 0 ? trimmed : "Agent " + (i + 1);
+  });
+
+  if (state.shuffleOrder) {
+    for (let i = state.players.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [state.players[i], state.players[j]] = [state.players[j], state.players[i]];
+    }
+  }
+
+  const cat = CATEGORIES[state.category];
+  const word = cat.words[Math.floor(Math.random() * cat.words.length)];
+  const hint = cat.hints[word];
+
+  state.word = word;
+  state.hint = hint;
+  state.allChaos = state.chaosMode && Math.random() < 0.10;
+
+  const pool = state.players.map((_, i) => i);
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  const imposterCount = (state.doubleImposter && state.players.length >= 6) ? 2 : 1;
+  state.imposterIndices = pool.slice(0, imposterCount);
+
+  state.currentIndex = 0;
+  state.revealed = false;
+  state.screen = "reveal";
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
